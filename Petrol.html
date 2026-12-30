@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petrol Management System · Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #e6ecf5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .main-card {
+            max-width: 1150px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 20, 30, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.7);
+            padding: 2rem 2rem 2.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0b2a3b;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 1.8rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px dashed #b3cdd9;
+        }
+
+        h1 span {
+            background: #0b2a3b;
+            color: white;
+            font-size: 1.2rem;
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 1.8rem;
+            }
+            .main-card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* ----- LEFT: records + add form ----- */
+        .records-panel {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 1.8rem;
+            padding: 1.4rem 1.4rem 1.2rem;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02), 0 6px 12px -6px rgba(0, 20, 30, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e4b62;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .record-list {
+            max-height: 340px;
+            overflow-y: auto;
+            padding-right: 0.3rem;
+            margin-bottom: 1.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: #9bb7c7 #e2ecf2;
+        }
+
+        .record-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .record-list::-webkit-scrollbar-track {
+            background: #e2ecf2;
+            border-radius: 20px;
+        }
+
+        .record-list::-webkit-scrollbar-thumb {
+            background: #9bb7c7;
+            border-radius: 20px;
+        }
+
+        .record-item {
+            background: white;
+            border-radius: 1rem;
+            padding: 0.65rem 0.9rem;
+            margin-bottom: 0.65rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            border-left: 5px solid #2e7a9c;
+            font-size: 0.88rem;
+            border: 1px solid #e5f0f7;
+            transition: 0.15s;
+            gap: 0.4rem;
+        }
+
+        .record-item .record-fields {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 0.9rem;
+            flex: 1;
+        }
+
+        .record-item .date {
+            font-weight: 600;
+            color: #124257;
+            min-width: 88px;
+        }
+
+        .record-item .litres {
+            background: #d9eaf3;
+            padding: 0.15rem 0.6rem;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #0a3142;
+        }
+
+        .record-item .amount {
+            font-weight: 500;
+            color: #3f5e6b;
+        }
+
+        .record-item .km {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: #1c5b78;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.25rem 0.35rem;
+            border-radius: 8px;
+            transition: 0.15s;
+            line-height: 1;
+        }
+
+        .icon-btn.edit:hover {
+            background: #d9eaf3;
+        }
+
+        .icon-btn.delete:hover {
+            background: #ffe2e2;
+        }
+
+        /* Edit mode inside a record */
+        .edit-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            width: 100%;
+            align-items: center;
+        }
+
+        .edit-row input {
+            border: 1px solid #b9d2e1;
+            border-radius: 40px;
+            padding: 0.35rem 0.6rem;
+            font-size: 0.8rem;
+            outline: none;
+            width: 90px;
+            color: #1e3b4a;
+        }
+
+        .edit-row input:focus {
+            border-color: #2e7a9c;
+            box-shadow: 0 0 0 2px rgba(46, 122, 156, 0.15);
+        }
+
+        .edit-row input.date-input {
+            width: 100px;
+        }
+
+        .edit-row input.km-input {
+            width: 105px;
+        }
+
+        .edit-row .save-btn, .edit-row .cancel-btn {
+            border: none;
+            border-radius: 30px;
+            padding: 0.3rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .save-btn {
+            background: #1e4b62;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #123c4f;
+        }
+
+        .cancel-btn {
+            background: #eef2f5;
+            color: #3f5e6b;
+        }
+
+        .cancel-btn:hover {
+            background: #dce6ec;
+        }
+
+        /* add form */
+        .add-form {
+            background: #eef5fa;
+            border-radius: 1.5rem;
+            padding: 1.3rem 1.3rem 1.5rem;
+            margin-top: 0.5rem;
+            border: 1px solid #cbdde8;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .form-row label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #1d4c63;
+        }
+
+        .form-row input {
+            background: white;
+            border: 1px solid #b9d2e1;
+            border-radius: 60px;
+            padding: 0.7rem 1rem;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.15s;
+            color: #1e3b4a;
+        }
+
+        .form-row input:focus {
+            border-color: #2e7a9c;
+            box-shadow: 0 0 0 3px rgba(46, 122, 156, 0.2);
+        }
+
+        .btn {
+            border: none;
+            background: white;
+            font-weight: 600;
+            border-radius: 40px;
+            padding: 0.85rem 1.2rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 4px 10px -3px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: #1e4b62;
+            color: white;
+            box-shadow: 0 8px 16px -8px rgba(20, 60, 80, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #123c4f;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #ffffffd9;
+            border: 1px solid #afcbd9;
+            color: #1e4b62;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            border-color: #2e7a9c;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .add-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 0.6rem;
+        }
+
+        /* ----- RIGHT: prediction & stats ----- */
+        .prediction-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 1.8rem;
+            padding: 1.6rem 1.6rem 1.8rem;
+            box-shadow: 0 10px 20px -10px rgba(1, 30, 45, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem 1.5rem;
+            margin: 1.2rem 0 1.5rem;
+        }
+
+        .stat-item {
+            background: #ffffffda;
+            padding: 0.85rem 1rem;
+            border-radius: 1.3rem;
+            border: 1px solid #d7e7f0;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #4b6f82;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0d3142;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .stat-value small {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #527a8f;
+        }
+
+        .prediction-highlight {
+            background: linear-gradient(115deg, #dcecf6, #e9f2f9);
+            border-radius: 1.6rem;
+            padding: 1.5rem 1.3rem;
+            margin-top: auto;
+            border: 1px solid #bfd7e6;
+            box-shadow: inset 0 1px 4px #ffffffc0;
+        }
+
+        .next-date {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #0b3142;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem 0 0.2rem;
+        }
+
+        .next-date .emoji {
+            font-size: 1.7rem;
+        }
+
+        .prediction-highlight .label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #30657b;
+        }
+
+        .error-msg {
+            background: #ffeaea;
+            border-left: 5px solid #c84b4b;
+            color: #7a1f1f;
+            padding: 0.7rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin: 0.8rem 0 0.2rem;
+        }
+
+        .success-msg {
+            background: #e2f3e9;
+            border-left: 5px solid #2b8b5c;
+            color: #1b5e3a;
+            padding: 0.7rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin: 0.8rem 0 0.2rem;
+        }
+
+        .footer-note {
+            text-align: right;
+            font-size: 0.7rem;
+            color: #648b9e;
+            margin-top: 1rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+<div class="main-card">
+    <h1>
+        ⛽ Petrol Management
+        <span>predict</span>
+    </h1>
+
+    <div class="dashboard">
+        <!-- LEFT: RECORDS + ADD FORM -->
+        <div class="records-panel">
+            <div class="panel-title">
+                <span>📋</span> Historical records
+            </div>
+            <div id="recordList" class="record-list">
+                <!-- filled by JS -->
+            </div>
+
+            <div class="add-form">
+                <div class="panel-title" style="margin-bottom: 1rem; font-size: 1rem;">➕ New petrol entry</div>
+                <div class="form-row">
+                    <label>📅 Date (DD/MM/YYYY)</label>
+                    <input type="text" id="newDate" placeholder="e.g. 05/01/2027">
+                </div>
+                <div class="form-row">
+                    <label>⛽ Litres</label>
+                    <input type="number" id="newLitres" step="0.01" min="0.01" placeholder="e.g. 45">
+                </div>
+                <div class="form-row">
+                    <label>💰 Amount (QR)</label>
+                    <input type="number" id="newAmount" step="0.01" min="0" placeholder="e.g. 95">
+                </div>
+                <div class="form-row">
+                    <label>🚗 Current KM</label>
+                    <input type="number" id="newKm" step="1" min="1" placeholder="e.g. 371900">
+                </div>
+                <div class="add-actions">
+                    <button class="btn btn-primary btn-block" id="addBtn">Add record</button>
+                    <button class="btn btn-secondary" id="resetBtn">⟲</button>
+                </div>
+                <div id="formFeedback" style="margin-top: 0.7rem;"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT: PREDICTION & STATS -->
+        <div class="prediction-panel">
+            <div class="panel-title">
+                <span>🔮</span> Prediction & averages
+            </div>
+
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <div class="prediction-highlight" id="predictionHighlight"></div>
+            <div class="footer-note">based on last fill & driving intervals</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- DATA -----
+        let records = [
+            { date: "19/11/2026", litres: 15, amount: 30, km: 370600 },
+            { date: "25/11/2026", litres: 51, amount: 105, km: 370744 },
+            { date: "06/12/2026", litres: 53, amount: 108, km: 371122 },
+            { date: "21/12/2026", litres: 50, amount: 103, km: 371467 }
+        ];
+
+        // track which record is being edited (by index)
+        let editingIndex = -1;
+        // original values when edit started (for cancel)
+        let editBackup = null;
+
+        // ----- DOM -----
+        const recordListEl = document.getElementById('recordList');
+        const statsGridEl = document.getElementById('statsGrid');
+        const predictionHighlightEl = document.getElementById('predictionHighlight');
+        const formFeedbackEl = document.getElementById('formFeedback');
+
+        const newDateInput = document.getElementById('newDate');
+        const newLitresInput = document.getElementById('newLitres');
+        const newAmountInput = document.getElementById('newAmount');
+        const newKmInput = document.getElementById('newKm');
+        const addBtn = document.getElementById('addBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // ----- helpers -----
+        function isValidDate(dateStr) {
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return false;
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10);
+            const year = parseInt(parts[2], 10);
+            if (isNaN(day) || isNaN(month) || isNaN(year)) return false;
+            if (year < 1900 || year > 2100) return false;
+            if (month < 1 || month > 12) return false;
+            if (day < 1 || day > 31) return false;
+            const d = new Date(year, month - 1, day);
+            return d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day;
+        }
+
+        function parseDate(dateStr) {
+            const parts = dateStr.split('/');
+            return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+        }
+
+        function formatDate(dateObj) {
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const year = dateObj.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        // validate a record object (except index) returns { valid, message }
+        function validateRecord(rec, indexToSkip = -1) {
+            if (!isValidDate(rec.date)) {
+                return { valid: false, message: 'Invalid date. Use DD/MM/YYYY.' };
+            }
+            if (isNaN(rec.litres) || rec.litres <= 0) {
+                return { valid: false, message: 'Litres must be greater than 0.' };
+            }
+            if (isNaN(rec.amount) || rec.amount < 0) {
+                return { valid: false, message: 'Amount cannot be negative.' };
+            }
+            if (isNaN(rec.km)) {
+                return { valid: false, message: 'KM must be a number.' };
+            }
+            // check chronological order? We'll enforce km increasing relative to previous record (if any)
+            // get sorted by date? But we keep insertion order. We'll check against immediate previous record
+            // (in array) only if not editing that one.
+            if (records.length > 0) {
+                // For new record (indexToSkip = -1), compare with last record
+                if (indexToSkip === -1) {
+                    const lastKm = records[records.length - 1].km;
+                    if (rec.km <= lastKm) {
+                        return { valid: false, message: `Current KM must be greater than previous (${lastKm}).` };
+                    }
+                } else {
+                    // editing: compare with record before and after
+                    if (indexToSkip > 0) {
+                        const prevKm = records[indexToSkip - 1].km;
+                        if (rec.km <= prevKm) {
+                            return { valid: false, message: `KM must be greater than previous record (${prevKm}).` };
+                        }
+                    }
+                    if (indexToSkip < records.length - 1) {
+                        const nextKm = records[indexToSkip + 1].km;
+                        if (rec.km >= nextKm) {
+                            return { valid: false, message: `KM must be less than next record (${nextKm}).` };
+                        }
+                    }
+                }
+            }
+            return { valid: true, message: '' };
+        }
+
+        // ----- render record list -----
+        function renderRecords() {
+            if (!recordListEl) return;
+            if (records.length === 0) {
+                recordListEl.innerHTML = '<div style="padding:1rem; text-align:center; color:#6b8a9b;">No records yet. Add one below.</div>';
+                return;
+            }
+            let html = '';
+            records.forEach((rec, idx) => {
+                if (editingIndex === idx) {
+                    // EDIT MODE ROW
+                    html += `
+                        <div class="record-item" data-index="${idx}" style="border-left-color: #f0a500;">
+                            <div class="edit-row">
+                                <input type="text" class="date-input edit-date" value="${rec.date}" placeholder="DD/MM/YYYY">
+                                <input type="number" class="edit-litres" step="0.01" min="0.01" value="${rec.litres}" placeholder="L">
+                                <input type="number" class="edit-amount" step="0.01" min="0" value="${rec.amount}" placeholder="QR">
+                                <input type="number" class="km-input edit-km" step="1" min="1" value="${rec.km}" placeholder="KM">
+                                <button class="save-btn" data-index="${idx}">💾 Save</button>
+                                <button class="cancel-btn" data-index="${idx}">✖ Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // VIEW MODE ROW
+                    html += `
+                        <div class="record-item" data-index="${idx}">
+                            <div class="record-fields">
+                                <span class="date">${rec.date}</span>
+                                <span class="litres">${rec.litres} L</span>
+                                <span class="amount">QR ${rec.amount.toFixed(2)}</span>
+                                <span class="km">${rec.km} km</span>
+                            </div>
+                            <div class="record-actions">
+                                <button class="icon-btn edit" data-index="${idx}" title="Edit record">✏️</button>
+                                <button class="icon-btn delete" data-index="${idx}" title="Delete record">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            recordListEl.innerHTML = html;
+
+            // Attach event listeners for edit/delete/save/cancel
+            recordListEl.querySelectorAll('.icon-btn.edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.dataset.index, 10);
+                    startEditing(idx);
+                });
+            });
+            recordListEl.querySelectorAll('.icon-btn.delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.dataset.index, 10);
+                    deleteRecord(idx);
+                });
+            });
+            recordListEl.querySelectorAll('.save-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.dataset.index, 10);
+                    saveEdit(idx);
+                });
+            });
+            recordListEl.querySelectorAll('.cancel-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    cancelEdit();
+                });
+            });
+        }
+
+        // ----- start editing a record -----
+        function startEditing(idx) {
+            if (editingIndex !== -1) {
+                // cancel previous edit first
+                cancelEdit();
+            }
+            editingIndex = idx;
+            editBackup = { ...records[idx] };
+            renderRecords();
+        }
+
+        // ----- cancel editing -----
+        function cancelEdit() {
+            if (editingIndex !== -1 && editBackup) {
+                // restore backup just in case (though we haven't changed yet)
+                records[editingIndex] = { ...editBackup };
+            }
+            editingIndex = -1;
+            editBackup = null;
+            renderRecords();
+            computeAndRender();
+        }
+
+        // ----- save edit -----
+        function saveEdit(idx) {
+            const row = recordListEl.querySelector(`.record-item[data-index="${idx}"]`);
+            if (!row) return;
+
+            const dateInput = row.querySelector('.edit-date');
+            const litresInput = row.querySelector('.edit-litres');
+            const amountInput = row.querySelector('.edit-amount');
+            const kmInput = row.querySelector('.edit-km');
+
+            const newDate = dateInput.value.trim();
+            const newLitres = parseFloat(litresInput.value);
+            const newAmount = parseFloat(amountInput.value);
+            const newKm = parseInt(kmInput.value, 10);
+
+            const updatedRec = {
+                date: newDate,
+                litres: newLitres,
+                amount: newAmount,
+                km: newKm
+            };
+
+            const validation = validateRecord(updatedRec, idx);
+            if (!validation.valid) {
+                // show error inside record row
+                const errorSpan = document.createElement('div');
+                errorSpan.className = 'error-msg';
+                errorSpan.style.marginTop = '0.4rem';
+                errorSpan.style.width = '100%';
+                errorSpan.textContent = '⚠️ ' + validation.message;
+                // remove existing error if any
+                const oldErr = row.querySelector('.error-msg');
+                if (oldErr) oldErr.remove();
+                row.appendChild(errorSpan);
+                return;
+            }
+
+            // apply
+            records[idx] = updatedRec;
+            editingIndex = -1;
+            editBackup = null;
+            renderRecords();
+            computeAndRender();
+
+            // show success message in form feedback (or just clear)
+            formFeedbackEl.innerHTML = '<div class="success-msg">✅ Record updated!</div>';
+            setTimeout(() => { formFeedbackEl.innerHTML = ''; }, 2500);
+        }
+
+        // ----- delete a record -----
+        function deleteRecord(idx) {
+            if (editingIndex !== -1) {
+                // cancel editing first if deleting another
+                if (editingIndex === idx) {
+                    cancelEdit();
+                } else {
+                    // ignore? better cancel edit then delete
+                    cancelEdit();
+                }
+            }
+            if (!confirm('Delete this record?')) return;
+
+            records.splice(idx, 1);
+            // if editing index was after deleted, adjust
+            if (editingIndex > idx) editingIndex--;
+            else if (editingIndex === idx) {
+                editingIndex = -1;
+                editBackup = null;
+            }
+            renderRecords();
+            computeAndRender();
+
+            formFeedbackEl.innerHTML = '<div class="success-msg">🗑️ Record deleted.</div>';
+            setTimeout(() => { formFeedbackEl.innerHTML = ''; }, 2500);
+        }
+
+        // ----- compute prediction & render stats -----
+        function computeAndRender() {
+            if (records.length < 2) {
+                statsGridEl.innerHTML = `
+                    <div class="stat-item" style="grid-column: span 2; text-align:center; padding:1.2rem;">
+                        ⚠️ Need at least 2 records to compute averages.
+                    </div>`;
+                predictionHighlightEl.innerHTML = `
+                    <div class="label">Prediction</div>
+                    <div class="next-date" style="font-size:1.2rem; opacity:0.7;">Add more records</div>`;
+                return;
+            }
+
+            // sort by date to compute intervals correctly
+            const sorted = [...records].sort((a, b) => parseDate(a.date) - parseDate(b.date));
+
+            const distances = [];
+            const daysArr = [];
+            for (let i = 1; i < sorted.length; i++) {
+                const prev = sorted[i - 1];
+                const curr = sorted[i];
+                const distance = curr.km - prev.km;
+                const date1 = parseDate(prev.date);
+                const date2 = parseDate(curr.date);
+                const runningDays = Math.round((date2 - date1) / (1000 * 60 * 60 * 24));
+                distances.push(distance);
+                daysArr.push(runningDays);
+            }
+
+            const totalDistance = distances.reduce((a, b) => a + b, 0);
+            const totalDays = daysArr.reduce((a, b) => a + b, 0);
+
+            // Total litres: all except last record (sorted by date)
+            const totalLitres = sorted.slice(0, -1).reduce((sum, rec) => sum + rec.litres, 0);
+
+            let averageKmLitre = 0;
+            let averageKmDay = 0;
+            if (totalLitres > 0) averageKmLitre = totalDistance / totalLitres;
+            if (totalDays > 0) averageKmDay = totalDistance / totalDays;
+            else averageKmDay = 1;
+
+            const last = sorted[sorted.length - 1];
+            const lastDate = parseDate(last.date);
+
+            let expectedKm = 0;
+            let expectedDays = 1;
+            let nextDateObj = new Date(lastDate);
+
+            if (averageKmLitre > 0 && averageKmDay > 0) {
+                expectedKm = last.litres * averageKmLitre;
+                expectedDays = Math.max(1, Math.round(expectedKm / averageKmDay));
+                nextDateObj = new Date(lastDate);
+                nextDateObj.setDate(nextDateObj.getDate() + expectedDays);
+            } else {
+                expectedKm = 0;
+                expectedDays = 1;
+                nextDateObj = new Date(lastDate);
+                nextDateObj.setDate(nextDateObj.getDate() + 1);
+            }
+
+            const nextDateStr = formatDate(nextDateObj);
+            const pricePerLitre = last.amount / last.litres;
+
+            statsGridEl.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-label">⛽ Avg KM / Litre</div>
+                    <div class="stat-value">${averageKmLitre.toFixed(2)} <small>km/L</small></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">📅 Avg KM / Day</div>
+                    <div class="stat-value">${averageKmDay.toFixed(2)} <small>km/day</small></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">💰 Last price / L</div>
+                    <div class="stat-value">QR ${pricePerLitre.toFixed(2)}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">⛽ Last litres</div>
+                    <div class="stat-value">${last.litres} L</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">🚗 Last KM</div>
+                    <div class="stat-value">${last.km} <small>km</small></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">📆 Expected days</div>
+                    <div class="stat-value">${expectedDays} <small>days</small></div>
+                </div>
+            `;
+
+            predictionHighlightEl.innerHTML = `
+                <div class="label">🔮 NEXT REFILL PREDICTION</div>
+                <div class="next-date">
+                    <span class="emoji">⏱️</span> ${nextDateStr}
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 1rem; font-size: 0.9rem; color: #205f7a;">
+                    <span>Expected KM: <strong>${Math.round(last.km + expectedKm)}</strong> km</span>
+                    <span>Interval: ~${expectedDays} days</span>
+                </div>
+            `;
+        }
+
+        // ----- render everything -----
+        function renderAll() {
+            renderRecords();
+            computeAndRender();
+        }
+
+        // ----- add new record -----
+        function addRecord() {
+            formFeedbackEl.innerHTML = '';
+
+            const dateStr = newDateInput.value.trim();
+            const litres = parseFloat(newLitresInput.value);
+            const amount = parseFloat(newAmountInput.value);
+            const km = parseInt(newKmInput.value, 10);
+
+            const newRec = {
+                date: dateStr,
+                litres: litres,
+                amount: amount,
+                km: km
+            };
+
+            // validate against last record (only km check; date format check etc.)
+            const validation = validateRecord(newRec, -1);
+            if (!validation.valid) {
+                formFeedbackEl.innerHTML = `<div class="error-msg">⚠️ ${validation.message}</div>`;
+                return;
+            }
+
+            // also ensure date is after last record's date (optional)
+            if (records.length > 0) {
+                const lastRec = records[records.length - 1];
+                const lastDate = parseDate(lastRec.date);
+                const newDateObj = parseDate(dateStr);
+                if (newDateObj <= lastDate) {
+                    formFeedbackEl.innerHTML = `<div class="error-msg">⚠️ Date must be after last record (${lastRec.date}).</div>`;
+                    return;
+                }
+            }
+
+            records.push(newRec);
+            renderAll();
+            formFeedbackEl.innerHTML = '<div class="success-msg">✅ Record added successfully!</div>';
+            setTimeout(() => { formFeedbackEl.innerHTML = ''; }, 2500);
+
+            // reset inputs to empty? or keep? Let's clear them for next entry
+            newDateInput.value = '';
+            newLitresInput.value = '';
+            newAmountInput.value = '';
+            newKmInput.value = '';
+        }
+
+        function resetForm() {
+            newDateInput.value = '';
+            newLitresInput.value = '';
+            newAmountInput.value = '';
+            newKmInput.value = '';
+            formFeedbackEl.innerHTML = '';
+        }
+
+        // ----- init -----
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+
+            addBtn.addEventListener('click', addRecord);
+            resetBtn.addEventListener('click', resetForm);
+
+            [newDateInput, newLitresInput, newAmountInput, newKmInput].forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addRecord();
+                    }
+                });
+            });
+        });
+
+    })();
+</script>
+</body>
+</html>
